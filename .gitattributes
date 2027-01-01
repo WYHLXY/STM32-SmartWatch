@@ -1,0 +1,2 @@
+# Preserve original bytes/line endings: project sources mix GBK/UTF-8 and CRLF/LF.
+* -text

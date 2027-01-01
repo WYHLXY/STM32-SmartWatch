@@ -1,0 +1,38 @@
+# ===== Keil MDK build outputs =====
+/MDK-ARM/1-1 Home Frist UI/
+/MDK-ARM/Objects/
+/MDK-ARM/Listings/
+/MDK-ARM/DebugConfig/
+
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.elf
+*.map
+*.lst
+*.dep
+*.lnp
+*.build_log.htm
+*.sct
+
+# ===== Keil local/user files and backups =====
+*.uvguix
+*.uvguix.*
+*.uvoptx
+*.bak
+*.bak_*
+*.uvprojx.bak*
+*.uvoptx.bak*
+*.uvguix.bak*
+
+# ===== Logs and scratch files =====
+*.log
+*.tmp
+~*
+
+# ===== Editor / assistant local settings =====
+.vscode/
+.codebuddy/
