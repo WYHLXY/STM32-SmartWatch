@@ -38,6 +38,55 @@
 
 > 框图根据 `Project.ioc` 固件配置与嘉立创 V1.0 原理图整理，引脚与下方“核心引脚速查”及 `docs/STM32L431_SmartWatch_Pinout.xlsx` 一致。
 
+## 面包板原型与功能验证
+
+以下为面包板原型阶段的实测界面照片（核心板/蓝板 + 0.96 寸 OLED + MAX30102 心率/血氧模块 + LED），通过面包板和杜邦线飞线逐项验证显示、交互与传感器功能。
+
+<table>
+<tr>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_ui_switch.jpg" alt="原型 OLED 开关选项界面" width="100%"/><br/>
+<sub>图 5：开关选项界面（OFF / ON）</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_stopwatch.jpg" alt="原型 OLED 秒表界面" width="100%"/><br/>
+<sub>图 6：秒表界面（00:00:00 / 开始 停止 清除）</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_heart_rate.jpg" alt="原型 OLED 心率测量界面" width="100%"/><br/>
+<sub>图 7：心率测量界面（手指按压 MAX30102 模块，BPM 134）</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_datetime_set.jpg" alt="原型 OLED 日期时间设置界面" width="100%"/><br/>
+<sub>图 8：日期时间设置界面（年 / 月 / 日）</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_dino_game.jpg" alt="原型 OLED 小恐龙游戏界面" width="100%"/><br/>
+<sub>图 9：小恐龙游戏界面（得分 00006）</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_sedentary.jpg" alt="原型 OLED 久坐提醒设置界面" width="100%"/><br/>
+<sub>图 10：久坐提醒设置界面（SEDENTARY SET，04:43 / 30min）</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_pedometer.jpg" alt="原型 OLED 当前步数界面" width="100%"/><br/>
+<sub>图 11：计步界面（当前步数 00000）</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_emoji.jpg" alt="原型 OLED 表情包界面" width="100%"/><br/>
+<sub>图 12：表情包界面</sub>
+</td>
+<td align="center" width="33%">
+<img src="docs/images/prototype/prototype_spo2.jpg" alt="原型 OLED 血氧测量界面" width="100%"/><br/>
+<sub>图 13：血氧测量界面（手指按压 MAX30102 模块，SpO2 099%）</sub>
+</td>
+</tr>
+</table>
+
 ## 功能一览
 
 | 分类 | 功能 | 说明 |
