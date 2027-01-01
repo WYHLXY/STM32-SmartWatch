@@ -20,15 +20,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/images/prototype
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_ui_switch.jpg "https://aka.doubaocdn.com/s/7dotj6YUEs"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_stopwatch.jpg "https://aka.doubaocdn.com/s/Oi0Hr8jwax"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_heart_rate.jpg "https://aka.doubaocdn.com/s/Jv3MMjn48O"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_datetime_set.jpg "https://aka.doubaocdn.com/s/1bCFtGWxKU"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_dino_game.jpg "https://aka.doubaocdn.com/s/qmBuJE3tf4"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_sedentary.jpg "https://aka.doubaocdn.com/s/cveEN4tYos"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_pedometer.jpg "https://aka.doubaocdn.com/s/STCPGiVTdu"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_emoji.jpg "https://aka.doubaocdn.com/s/08SywKSwqO"
-          curl -fsSL --retry 3 -o docs/images/prototype/prototype_spo2.jpg "https://aka.doubaocdn.com/s/ZLGv7vUBk9"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_ui_switch.jpg "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/7e59aeb68ca2474099bb016acb6bfb6b.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=4GOhS70%2FjNQ4uZqgOc5rIc7jo0I%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_stopwatch.jpg "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/db036e26ea594596970b3105f7dba843.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=TFEpjFuO4dsLBLsFmqc5HHnNWD0%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_heart_rate.jpg "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/84f60811c8b54f0ca1adafc0d5dbbb9c.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=e6FqbNb5nuH5pEuP1xCWuTGNrpw%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_datetime_set.jpg "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/2bbd2b5c48c34457bea1c609d21fc693.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=XuFM%2BSZ%2FSR3XnoeKAIXtAZ7WfaU%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_dino_game.jpg "https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/0130facf73cf4b6082a0983065560b4d.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=BOJ%2B4SuRW%2BgZPjc%2FPdm%2Ftg9SSzs%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_sedentary.jpg "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/3727162c829447f884d96c740f54c10d.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=UDk%2BlT1Z9Yp667dYu9L6vJ6uLMY%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_pedometer.jpg "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/d7d7c1b999ff4dcab668417d49c29966.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=FAH2yNnGj%2BZSuPrEkdTQ181%2Bbc4%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_emoji.jpg "https://p6-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/96ebfc9700e348e6a5cb51fa074ced74.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=0K%2BE%2Fr45h%2FWFNbXG47Ct%2BjQU0g4%3D"
+          curl -fsSL --connect-timeout 20 --max-time 120 --retry 2 -o docs/images/prototype/prototype_spo2.jpg "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/2c98b478c7f541f4a127d7bba3237809.jpg~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2027010122080127D882C6122B42A204FF&rrcfp=cb23d0ed&x-expires=1799417494&x-signature=J%2BNbDHashXN5XECA1NTB%2FA5DkHA%3D"
           sha256sum -c <<'SUMS'
           5e26fd151ed0dc90857725bd6e7d10ebe7229272c6418e56c220bc15bd7f009d  docs/images/prototype/prototype_datetime_set.jpg
           1db96daab76f9b8a647cfd143c6cde75b2a8c11334a789c0d1c2fc42f1c8d7b5  docs/images/prototype/prototype_dino_game.jpg
@@ -50,7 +50,6 @@ jobs:
           git config user.name "WYHLXY"
           git config user.email "260586972+WYHLXY@users.noreply.github.com"
           git add docs/images/prototype
-          git commit -m "docs: add breadboard prototype photos"
           git rm .github/workflows/add-prototype-photos.yml
-          git commit -m "chore: remove temporary prototype photo import workflow"
+          git commit -m "docs: add breadboard prototype photos"
           git push
