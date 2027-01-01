@@ -1,67 +1,181 @@
-# STM32L431 多功能智能手表（FreeRTOS）
+# STM32L431 多功能智能手表 / 健康监测终端
 
-基于 STM32L431RCT6 的多功能手表/健康监测终端，使用 STM32 HAL + FreeRTOS，Keil MDK 工程，包含 OLED 多级菜单、传感器采集与蓝牙数据上报。
+基于 **STM32L431RCT6 + FreeRTOS** 的可穿戴设备工程：0.96 寸 OLED 多级菜单、RTC 时钟、MPU-6050 姿态/计步、MAX30102 心率/血氧、小恐龙游戏、猫猫动画、手电筒、秒表、久坐提醒，以及蓝牙 JSON 数据上报。
 
-## 功能
+采用 STM32 HAL 库 + FreeRTOS（CMSIS-RTOS v2）开发，提供完整 Keil MDK 工程、STM32CubeMX `.ioc`、嘉立创专业版原理图/PCB（`.epro`）以及 64 引脚完整分配表。
 
-- 表盘首页：时间、日期、电量显示，自动息屏 / STOP1 低功耗
-- 日期与时间设置、滑动主菜单
-- 秒表、手电筒（LED）
-- 姿态仪、水平仪（MPU6050）
-- 计步与久坐提醒
-- 心率、血氧测量（MAX30102）
-- 小恐龙游戏、表情包 / 猫猫动画
-- 蓝牙串口数据上报，每秒一帧：`{"step":1234,"hr":78,"spo2":98}`
-- 串口调试打印
+> **⚠️ 硬件修订提醒（V1.0）**
+> 核对 `docs/hardware/STM32L431_SmartWatch_V1.0.epro` 发现：**U1 的 47 脚（VSS）接到的网络是 `3V3`，48 脚（VDD）接到的网络是 `GND`，电源脚接反**。在修正原理图/PCB 之前，**不要给 V1.0 新板打样或上电**。其余差异（PA1 电源自锁未初始化、MAX30102 INT 的 PB14/PB12 不一致、V1.0 未引出串口等）见 [硬件版本说明](#硬件版本说明v10) 与 `docs/STM32L431_SmartWatch_Pinout.xlsx` 的“核对与待办”页。
 
-## 硬件平台
+## 实物与界面
 
-- MCU：STM32L431RCT6（Cortex-M4F，LQFP64）
-- 显示：OLED（I2C）
-- 按键：K1 / K2 / K3
-- 传感器：MPU6050（六轴）、MAX30102（心率 / 血氧）
-- 其他：RTC、电池电压 ADC、LED、蓝牙串口模块
-- 下载调试：ST-Link（SWD）
+<p align="center">
+  <img src="docs/images/mainboard.jpg" alt="STM32L431 智能手表 V1.0 定制主板" width="72%"/>
+</p>
+<p align="center"><sub>图 1：V1.0 定制主板（4 层 PCB）：STM32L431RCT6、MPU-6050、MAX30102、TP4056 充电、8MHz/32.768kHz 晶振、侧边按键与电池线</sub></p>
 
-详细接线和蓝牙协议见 [`Hardware/说明.md`](Hardware/说明.md)。
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="docs/images/home_clock.jpg" alt="首页时钟" width="100%"/><br/>
+<sub>图 2：首页时钟界面（日期/时间/电量，底部“菜单 / 设置”）</sub>
+</td>
+<td align="center" width="50%">
+<img src="docs/images/spo2.jpg" alt="血氧检测原型" width="100%"/><br/>
+<sub>图 3：血氧检测（前期蓝板原型 + MAX30102 模块 + OLED，SpO₂ 约 98%）</sub>
+</td>
+</tr>
+</table>
 
-## 开发环境
+> 说明：图 2、图 3 为功能验证阶段的原型照片（图 3 使用蓝板 + 模块飞线验证传感器算法），图 1 为整合后的 V1.0 绿色定制 PCB 实物；V1.0 板在修正下方 P0 电源脚问题前不能直接上电。
 
-- STM32Cube FW_L4 V1.18.2（HAL 驱动）
-- FreeRTOS V10.3.1（CMSIS-RTOS v2 封装）
-- Keil MDK-ARM 5.43a
-- 编译器：**Arm Compiler 5.06 update 5 (build 528)**（工程锁定 AC5）
+## 功能一览
 
-> 工程里的 FreeRTOS 移植层是 `Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F`，只适用于 Arm Compiler 5。若切换到 AC6，需要自行改用对应编译器的 FreeRTOS port。
+| 分类 | 功能 | 说明 |
+| --- | --- | --- |
+| 系统 | FreeRTOS 任务框架 | `StartDefaultTask` / `WatchUI` / `TaskBT` 三个任务，TIM2 提供 1ms 时基中断 |
+| 表盘 | 首页时钟 | 日期（YYYY-MM-DD）、时间（HH:MM:SS）、电池图标与百分比；K1/K2 高亮“菜单/设置”，K3 进入 |
+| 时间 | 日期时间设置 | 设置页调整 RTC 日期时间，掉电由 32.768kHz LSE + 备份域维持计时 |
+| 菜单 | 滑动主菜单 | 12 项：返回、秒表、手电筒、姿态仪、小恐龙游戏、表情包、水平仪、血氧、心率、计步、久坐、猫猫动画 |
+| 工具 | 秒表 | 1ms 时基；K3 开始/暂停，K1/K2 清零；运行期间禁止进入 STOP1 |
+| 工具 | 手电筒 | PB15 低电平点亮白色 LED1（XL-302UWC）；K3 切换 ON/OFF；常亮期间禁止 STOP1 |
+| 运动 | 姿态仪 | MPU-6050 加速度/角速度姿态显示 |
+| 运动 | 水平仪 | 基于 MPU-6050 倾角的水平气泡显示 |
+| 健康 | 心率测量 | MAX30102 PPG 信号 → 心率 BPM |
+| 健康 | 血氧测量 | MAX30102 红光/红外 PPG → SpO₂ 百分比（原型实测约 98%） |
+| 健康 | 计步器 | MPU-6050 后台 10ms 轮询计步，显示步数与距离；短按 K3 退出、长按 K3 清零 |
+| 健康 | 久坐提醒 | 后台计时 + 运动检测，30/40 分钟两档可选；超时在首页弹窗提醒，K3 确认 |
+| 娱乐 | 小恐龙游戏 | 跑酷/跳跃/障碍计分；K3 开始/跳跃/重开，K1/K2 退出 |
+| 娱乐 | 表情包 / 猫猫动画 | 8 帧表情切换与多帧猫猫跳舞动画 |
+| 通信 | 蓝牙数据上报 | `TaskBT` 每秒一帧 JSON：`{"step":1234,"hr":78,"spo2":98}`，huart1（USART1，9600 8N1） |
+| 通信 | 串口调试日志 | `DBG_LOG` 走 huart2（USART2，9600 8N1） |
+| 低功耗 | 自动息屏 / STOP1 | 35s 无操作自动息屏；普通页面进入 STOP1，K3（PA4/EXTI4）下降沿唤醒；计步/手电筒/秒表仅关屏不休眠 |
 
-## 目录结构
+完整功能清单（含操作方式、源码位置、状态）见 [`docs/STM32L431_SmartWatch_Pinout.xlsx`](docs/STM32L431_SmartWatch_Pinout.xlsx) 的“功能清单”工作表。
+
+## 硬件架构
+
+### 主要器件
+
+| 位号 | 器件/型号 | 功能 | 连接/接口 |
+| --- | --- | --- | --- |
+| U1 | STM32L431RCT6（LQFP64） | 主控，Cortex-M4F 80MHz，256KB Flash / 64KB SRAM | 3.3V 供电，SWD 调试 |
+| U2 | MPU-6050 | 六轴加速度计 + 陀螺仪 | 硬件 I2C1：PB6=SCL、PB7=SDA |
+| U6 | MAX30102EFD+T | 心率 / 血氧 PPG 传感器 | 硬件 I2C2：PB10=SCL、PB11=SDA；INT 接 PB14；U7 提供 1.8V |
+| U7 | TPS7A2018PDBVR | 1.8V LDO，为 MAX30102 供电 | 输入 3V3 |
+| — | 0.96 寸 128×64 OLED（外接模块） | 显示界面 | 4P 排针 H2：GND、3V3、PB8=SCL、PB9=SDA（软件 I2C） |
+| U4 | TP4056-MS | 单节锂电池线性充电 | USB Micro-B +5V 输入，充电/充满指示 LED3（红）/ U5（绿） |
+| U3 | 302530 锂电池 | 系统电源 | 接 VBAT+ |
+| LDO1 | ME6211C33M5G-N | 3.3V / 500mA LDO | 输入经 Q1 开关后的 VBAT，输出 3V3 |
+| Q1 / Q2 | SI2301 P-MOS / SS8050 NPN | 电源自锁开关 | SW2 开机拉低 Q1 栅极，PA1/CTL 经 Q2 保持导通 |
+| Q3 | SI2301 P-MOS | 电池 ADC 分压开关 | 栅极接 PC2/BAT_ADC_INT，R24 上拉 |
+| X1 / X2 | 8MHz / 32.768kHz 晶振 | HSE / LSE 时钟 | PH0/PH1；PC14/PC15 |
+| SW1 | 复位键 | NRST 复位 | 10k 上拉 + 100nF 电容 |
+| SW2 / SW3 / SW4 | 侧边按键 | 电源键/K3；K1；K2 | PA4（EXTI4）；PB1；PA6 |
+| LED1 / LED2 | 白光 LED / 电源指示灯 | 手电筒 / 上电指示 | PB15 低电平点亮 / 3V3 |
+| H1 | 4P 2.54mm 排针 | ST-Link SWD 下载调试 | 1=SWCLK，2=SWDIO，3=GND，4=3V3 |
+| H2 | 4P 2.54mm 母座 | OLED 显示接口 | 1=GND，2=3V3，3=I2C_SCL(PB8)，4=I2C_SDA(PB9) |
+
+- **PCB**：4 层板（TOP/BOTTOM 信号层，内层 GND/PWR），嘉立创专业版工程见 [`docs/hardware/STM32L431_SmartWatch_V1.0.epro`](docs/hardware/STM32L431_SmartWatch_V1.0.epro)。
+- **电源路径**：USB +5V → TP4056 充电 → 锂电池 → Q1 电源开关 → ME6211C33 3.3V → MCU/传感器/OLED；TPS7A2018 产生 1.8V 给 MAX30102。
+- **电池采样**：VBAT+ → Q3 → R14(1k)/R15(4k) 分压 → PC0（ADC1_IN1）；PC2 控制 Q3 栅极。
+
+### 核心引脚速查
+
+> 完整 64 引脚（含电源/地/悬空脚、PCB 原始网络、固件配置、核对备注）见 [`docs/STM32L431_SmartWatch_Pinout.xlsx`](docs/STM32L431_SmartWatch_Pinout.xlsx)。
+
+| MCU 引脚 | 脚号 | PCB 网络 / 连接 | 用途与说明 |
+| --- | --- | --- | --- |
+| PA9 / PA10 | 42 / 43 | NC（V1.0 未引出） | USART1 TX/RX，9600 8N1，蓝牙 `huart1` |
+| PA2 / PA3 | 16 / 17 | NC（V1.0 未引出） | USART2 TX/RX，9600 8N1，调试 `huart2` |
+| PB6 / PB7 | 58 / 59 | I2C1_SCL / I2C1_SDA → U2(23/24) | 硬件 I2C1，MPU-6050 |
+| PB8 / PB9 | 61 / 62 | I2C_SCL / I2C_SDA → H2(3/4) | 软件 I2C，OLED 显示 |
+| PB10 / PB11 | 29 / 30 | I2C2_SCL / I2C2_SDA → U6(2/3) | 硬件 I2C2，MAX30102 |
+| PB14 | 35 | INT → U6(13)、R23 | 板载 MAX30102 中断（固件宏误写为 PB12） |
+| PB12 | 33 | NC | 固件 `max30102.h` 定义的中断脚，实际未连接 |
+| PB1 | 27 | Key1 → SW3、R12 | K1 输入（上拉） |
+| PA6 | 22 | Key2 → SW4、R11 | K2 输入（上拉） |
+| PA4 | 20 | Key3 → R7、D1 → SW2 | K3/电源键输入，EXTI4 下降沿唤醒 |
+| PB15 | 36 | LED → LED1、R4 | 手电筒白光 LED，低电平点亮 |
+| PC0 | 8 | ADC → R14/R15 | ADC1_IN1 电池电压采样 |
+| PC2 | 10 | BAT_ADC_INT → Q3 栅极、R24 | 电池分压开关控制（输出） |
+| PA1 | 15 | CTL → R10 → Q2 基极 | 电源自锁控制（固件尚未初始化，见下方问题） |
+| PA13 / PA14 | 46 / 49 | SWDIO / SWCLK → H1(2/1) | ST-Link SWD |
+| PC14 / PC15 | 3 / 4 | OSC32_IN / OSC32_OUT → X2 | 32.768kHz RTC 晶振 |
+| PH0 / PH1 | 5 / 6 | OSC_IN / OSC_OUT → X1 | 8MHz HSE 晶振 |
+| NRST | 7 | NRST → SW1、R1、C9 | 硬件复位 |
+| VDD | 13/19/32/64 | 3V3 | 数字/模拟电源 |
+| VSS | 12/18/31/63 | GND | 数字/模拟地 |
+| **VSS (Pin47)** | **47** | **3V3（❌ 错误）** | **应接 GND，当前与 3V3 反接，必须修正** |
+| **VDD (Pin48)** | **48** | **GND（❌ 错误）** | **应接 3V3，当前与 GND 反接，必须修正** |
+| PB2 | 28 | GND（⚠ 非常规） | PB2 为 GPIO，建议断开地线 |
+| BOOT0/PH3 | 60 | GND | BOOT0=0，从主 Flash 启动 |
+
+## 开发环境与编译下载
+
+| 项目 | 版本/配置 |
+| --- | --- |
+| IDE | Keil MDK-ARM 5.43a（`F:\Keil5\MDK\UV4\UV4.exe`） |
+| 编译器 | **Arm Compiler 5.06 update 5 (build 528)**，工程锁定 AC5 |
+| 器件包 | `Keil.STM32L4xx_DFP.1.4.0` |
+| HAL | STM32Cube FW_L4 V1.18.2 |
+| RTOS | FreeRTOS V10.3.1 + CMSIS-RTOS v2，移植层 `RVDS/ARM_CM4F` |
+
+编译步骤：
+
+1. 用 Keil MDK 5.43a 打开 `MDK-ARM/Project.uvprojx`。
+2. 打开 `Options for Target` → `Target`，`ARM Compiler` 应显示 `V5.06 update 5 (build 528)`。
+3. 按 `F7` 编译，产物输出到 `MDK-ARM/1-1 Home Frist UI/`（目录名沿用工程原拼写），生成 `.axf` / `.hex`。
+4. ST-Link 按 `H1` 丝印连接：`SWCLK、SWDIO、GND、3V3`，按 `F8` 下载，按 `SW1` 复位。
+
+当前源码构建结果：**0 Error(s), 1 Warning(s)**，唯一警告为 `Hardware/max30102.c` 文件末尾缺少换行，不影响运行。
+
+> **AC5/AC6 注意**：FreeRTOS 的 `portable/RVDS/ARM_CM4F` 移植层仅适用于 Arm Compiler 5；若切换到 AC6，需要改用 GCC/ARMCLANG 对应的 FreeRTOS port 并重新验证启动文件与汇编语法。工程默认保持在 AC5。
+
+> **CubeMX 注意**：`Core/Src` 下有手工改动（如 `usart.c`、`gpio.c`），重新生成前请先同步修改 `Project.ioc` 并备份工程；源码为 GBK/UTF-8 混合编码、CRLF/LF 混合行尾，仓库已用 `.gitattributes` 设置 `* -text` 保留原始字节。
+
+## 软件结构
 
 | 路径 | 内容 |
 | --- | --- |
-| `Core/` | `main.c`、系统时钟、HAL 外设初始化、FreeRTOS 任务（`freertos.c`） |
-| `Hardware/` | 板级驱动与业务：`menu.c`（页面调度）、`OLED.c`、`MPU6050.c`、`max30102.c`、`Pedometer.c`、`Sitting.c`、`SetTime.c`、`Key.c`、`LED.c`、`Bluetooth.c`、`Cat.c`、`dino.c`、`algorithm.c` 等 |
-| `System/` | `MyRTC.c/.h` 实时时钟 |
-| `Drivers/` | STM32L4 HAL 驱动与 CMSIS |
-| `Middlewares/` | FreeRTOS 源码与 CMSIS-RTOS v2 |
-| `MDK-ARM/` | Keil 工程 `Project.uvprojx`、启动文件 `startup_stm32l431xx.s` 与 RTE 配置 |
-| `Project.ioc` | STM32CubeMX 工程文件 |
+| `Core/Src/main.c` | 时钟配置（HSE 8MHz → PLL → 80MHz）、外设初始化、FreeRTOS 启动 |
+| `Core/Src/freertos.c` | `WatchUI`（页面调度）、`TaskBT`（蓝牙周期上报）等任务 |
+| `Core/Src/gpio.c` / `tim.c` / `adc.c` / `i2c.c` / `usart.c` | CubeMX 生成的外设初始化（含手工修改） |
+| `Hardware/menu.c` | 首页时钟、设置页、12 项菜单及各功能页面调度 |
+| `Hardware/Key.c` | 三按键扫描、长短按判定、35s 自动息屏、STOP1 休眠/EXTI4 唤醒 |
+| `Hardware/OLED.c` | 0.96 寸 OLED 软件 I2C 驱动、显存刷新、反显区域 |
+| `Hardware/MPU6050.c` | MPU-6050 初始化与加速度/角速度读取（硬件 I2C1） |
+| `Hardware/max30102.c` | MAX30102 初始化与 FIFO 读取（硬件 I2C2，软件轮询） |
+| `Hardware/algorithm.c` | 心率/血氧 PPG 算法 |
+| `Hardware/Pedometer.c` / `Sitting.c` | 计步与久坐提醒（纯软件轮询 MPU-6050，无需 INT） |
+| `Hardware/LED.c` / `dino.c` / `Cat.c` / `SetTime.c` | 手电筒、小恐龙游戏、猫猫动画、时间设置 |
+| `Hardware/Bluetooth.c` | JSON 打包与 Bluetooth 上报（huart1 已配置为 USART1） |
+| `System/MyRTC.c` | RTC 驱动，使用 LSE 32.768kHz |
+| `docs/` | 实物照片、嘉立创 `.epro` 工程、引脚与功能 Excel |
 
-## 编译与下载
+### 串口与协议
 
-1. 用 Keil MDK 5.43a 打开 `MDK-ARM/Project.uvprojx`。
-2. 确认器件包 `Keil.STM32L4xx_DFP.1.4.0` 和 Arm Compiler 5（AC5）已安装。
-3. 打开 `Options for Target` → `Target` → `ARM Compiler`，应显示 `V5.06 update 5 (build 528)`。
-4. 按 `F7` 编译，产物在 `MDK-ARM/1-1 Home Frist UI/`（`.axf` / `.hex`）。
-5. 连接 ST-Link，按 `F8` 下载。
+- **蓝牙上报（huart1）**：USART1 异步，PA9=TX、PA10=RX，**9600 8N1**；`TaskBT` 每秒发送一帧：`{"step":1234,"hr":78,"spo2":98}\r\n`。
+- **调试日志（huart2）**：USART2 异步，PA2=TX、PA3=RX，**9600 8N1**，由 `DBG_LOG` 宏输出。
+- 旧版 `Hardware/说明.md` 中的 “USART3 PC10/PC11、115200” 是早期方案描述，与当前源码和 V1.0 PCB 不符；本 README / Excel 以实际代码和 `.epro` 为准。
 
-当前源码编译结果：`0 Error(s), 1 Warning(s)`，唯一警告是 `Hardware/max30102.c` 最后一行缺换行，不影响运行。
+## 硬件版本说明（V1.0）
 
-## 注意事项
+以下问题来自 `docs/hardware/STM32L431_SmartWatch_V1.0.epro`（嘉立创专业版原理图 + PCB）与 `Project.ioc` / `Hardware` 源码的逐项对照；详细表见 [`docs/STM32L431_SmartWatch_Pinout.xlsx`](docs/STM32L431_SmartWatch_Pinout.xlsx) 的“核对与待办”。
 
-- 源码为 GBK / UTF-8 混合编码、CRLF / LF 混合行尾，仓库通过 `.gitattributes` 设置 `* -text` 保留原始字节；编辑时不要批量转码或统一行尾，否则 Keil 中文注释可能乱码。
-- `Core/Src/usart.c` 等 CubeMX 生成文件中有手工改动；重新用 CubeMX 生成代码前，请先在 `.ioc` 里配置对应外设，详见 `Hardware/说明.md`。
-- 仓库已通过 `.gitignore` 忽略 Keil 编译产物、调试器用户文件、日志和备份文件。
+| 优先级 | 问题 | 现状 | 修正建议 |
+| --- | --- | --- | --- |
+| **P0** | U1 电源脚 47/48 接反 | Pin47（VSS）网络为 `3V3`，Pin48（VDD）网络为 `GND`（原理图导线与 PCB PAD_NET 均确认） | 对调为 47→GND、48→3V3；**修正前不要打样/上电** |
+| P1 | PA1/CTL 电源自锁未驱动 | 原理图 pin15（PA1）经 R10 接 Q2 基极，用于保持 Q1 导通；但 `Project.ioc` 无 PA1、`gpio.c` 未初始化 PA1 | 在 `MX_GPIO_Init` 增加 PA1 推挽输出并置高；设计关机逻辑时拉低释放自锁 |
+| P1 | MAX30102 INT 不一致 | PCB 的 `INT` 接 PB14（Pin35，R23 上拉）；`max30102.h` 却定义 `MAX30102_INT_PIN=GPIO_PIN_12`（PB12，未连接） | 若启用中断：固件改为 PB14 并配置输入/EXTI；若保持轮询：删除 PB12 宏避免误解 |
+| P1 | USART1/USART2 未引出 | V1.0 PCB 中 PA9/PA10（USART1）和 PA2/PA3（USART2）均无网络、无排针 | V1.0 飞线接 TX/RX/GND 使用蓝牙/调试；下一版增加 4P 蓝牙排针和调试排针 |
+| P1 | PB2 接地 | U1 Pin28（PB2）直接接 GND（PB2 是 GPIO，非常规） | 建议断开接地，保留 GPIO 或作其他用途 |
+| P2 | PC3 未连接但固件仍输出 | `gpio.c` 配 PC3 输出低，`menu.c` 首页 K3 长按会同时写 PC2 高、PC3 低；PCB 上 PC3 无网络 | 清理旧板逻辑；若 K3 长按原意是关机，应改为控制 PA1/CTL 自锁 |
+| P2 | VBAT 脚（Pin1）分压供电 | R17(1k) 接 VBAT+、R16(1k) 到 GND、C18 100nF；Pin1 约为电池电压一半 | 复核是否笔误；常规应直连 3V3 或接备份电池，保证 1.55–3.6V 且低内阻 |
+| P2 | 元件库字段不一致 | 部分元件 `Value` 与 `Manufacturer Part` 不一致（如 C16/C17 标 1uF 但 MPN 为 100nF 型号；R21/R22 标 4.7kΩ 但 MPN 为 10kΩ 型号） | 导出 BOM 下单前逐项核对 Value 与 MPN/LCSC 编号 |
+
+除以上条目外，引脚、时钟、I2C、SWD、按键、LED 等连接与固件配置已在 Excel 中逐脚标注。
 
 ## 许可证
 
-仓库暂未添加 `LICENSE`。如果公开分享，请补充你选择的许可证；ST HAL、CMSIS、FreeRTOS 等第三方代码遵循各自原有许可证。
+仓库暂未添加 `LICENSE`，公开分享前请选择许可证；ST HAL、CMSIS、FreeRTOS 等第三方代码遵循各自原有许可证。
