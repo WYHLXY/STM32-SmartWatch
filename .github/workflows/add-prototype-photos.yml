@@ -1,0 +1,56 @@
+name: Add breadboard prototype photos
+
+on:
+  push:
+    paths:
+      - .github/workflows/add-prototype-photos.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download compressed prototype photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs/images/prototype
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_ui_switch.jpg "https://aka.doubaocdn.com/s/7dotj6YUEs"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_stopwatch.jpg "https://aka.doubaocdn.com/s/Oi0Hr8jwax"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_heart_rate.jpg "https://aka.doubaocdn.com/s/Jv3MMjn48O"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_datetime_set.jpg "https://aka.doubaocdn.com/s/1bCFtGWxKU"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_dino_game.jpg "https://aka.doubaocdn.com/s/qmBuJE3tf4"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_sedentary.jpg "https://aka.doubaocdn.com/s/cveEN4tYos"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_pedometer.jpg "https://aka.doubaocdn.com/s/STCPGiVTdu"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_emoji.jpg "https://aka.doubaocdn.com/s/08SywKSwqO"
+          curl -fsSL --retry 3 -o docs/images/prototype/prototype_spo2.jpg "https://aka.doubaocdn.com/s/ZLGv7vUBk9"
+          sha256sum -c <<'SUMS'
+          5e26fd151ed0dc90857725bd6e7d10ebe7229272c6418e56c220bc15bd7f009d  docs/images/prototype/prototype_datetime_set.jpg
+          1db96daab76f9b8a647cfd143c6cde75b2a8c11334a789c0d1c2fc42f1c8d7b5  docs/images/prototype/prototype_dino_game.jpg
+          28c7307f45ad45e14692515a6bf03d54069e94c245df720390336cd627b54431  docs/images/prototype/prototype_emoji.jpg
+          5779b5584cc6ed4a1a74bbc5cf7a1fcf7bb9c0a504d9d5232c13782cc25c451a  docs/images/prototype/prototype_heart_rate.jpg
+          dd87efdf0e144dcd5bebe8386f2e1dde00a8945d6806af85095aeb54cd10718f  docs/images/prototype/prototype_pedometer.jpg
+          984dacc31bcdbfe5d45afa2f5f5868e39586a1e87d71db57de70e04e9bdfc194  docs/images/prototype/prototype_sedentary.jpg
+          430d613dd6ece05044a1afbcd436c14ba5789df08d4dac97172af3898f51c51e  docs/images/prototype/prototype_spo2.jpg
+          599a487e4d4f7c6850638913dd53e79d254f537b1f976ae160d20959ccc3dad5  docs/images/prototype/prototype_stopwatch.jpg
+          2e86af9318ad26321dcf1e69ca0a932e5655cf32e3a51e71b90f946723ae451d  docs/images/prototype/prototype_ui_switch.jpg
+          SUMS
+          file docs/images/prototype/*.jpg
+          ls -lh docs/images/prototype
+
+      - name: Commit photos and remove this temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "WYHLXY"
+          git config user.email "260586972+WYHLXY@users.noreply.github.com"
+          git add docs/images/prototype
+          git commit -m "docs: add breadboard prototype photos"
+          git rm .github/workflows/add-prototype-photos.yml
+          git commit -m "chore: remove temporary prototype photo import workflow"
+          git push
