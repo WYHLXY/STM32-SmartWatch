@@ -29,6 +29,15 @@
 
 > 说明：图 2、图 3 为功能验证阶段的原型照片（图 3 使用蓝板 + 模块飞线验证传感器算法），图 1 为整合后的 V1.0 绿色定制 PCB 实物；V1.0 板在修正下方 P0 电源脚问题前不能直接上电。
 
+## 系统框图
+
+<p align="center">
+  <img src="docs/images/system_block_diagram.svg" alt="STM32L431 智能手表系统框图" width="100%"/>
+</p>
+<p align="center"><sub>图 4：系统框图：电源子系统、STM32L431 主控与时钟/外设接口、FreeRTOS 软件任务</sub></p>
+
+> 框图根据 `Project.ioc` 固件配置与嘉立创 V1.0 原理图整理，引脚与下方“核心引脚速查”及 `docs/STM32L431_SmartWatch_Pinout.xlsx` 一致。
+
 ## 功能一览
 
 | 分类 | 功能 | 说明 |
