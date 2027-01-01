@@ -1,0 +1,26 @@
+name: Clean up temporary workflow history
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/cleanup-actions-history.yml'
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete temporary upload workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for run_id in 53150142075 53150888372 53152368382; do
+            echo "Deleting workflow run ${run_id}"
+            gh api --method DELETE "/repos/${REPO}/actions/runs/${run_id}"
+          done
